@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>UPI Pay Terminal Pro - Soni Infotech</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+:root {
+  --bg: #f8fafc; --surface: #ffffff; --primary: #0f172a; --accent: #4f46e5;
+  --accent-light: #eeebff; --text: #1e293b; --muted: #64748b; --border: #e2e8f0;
+  --green: #10b981; --whatsapp: #25d366; --radius-lg: 16px; --radius-md: 12px;
+  --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 8px -1px rgba(15, 23, 42, 0.03);
+}
+body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 16px 12px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; }
+
+.app-container { width: 100%; max-width: 440px; margin: 0 auto; flex-grow: 1; }
+
+/* PREMIUM HEADER */
+.main-header { display: flex; align-items: center; justify-content: space-between; background: var(--primary); color: white; padding: 18px 20px; border-radius: var(--radius-lg); margin-bottom: 16px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15); }
+.brand-details h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.3px; background: linear-gradient(to right, #fff, #cbd5e1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.brand-details p { font-size: 11px; opacity: 0.75; margin-top: 1px; font-weight: 500; }
+.sett-btn { background: rgba(255,255,255,0.12); color: white; border: none; padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; backdrop-filter: blur(4px); }
+.sett-btn:active { transform: scale(0.95); background: rgba(255,255,255,0.2); }
+
+/* NAVIGATION TABS */
+.nav-tabs { display: flex; background: #e2e8f0; border-radius: var(--radius-md); padding: 4px; margin-bottom: 16px; }
+.nav-tab { flex: 1; padding: 10px; text-align: center; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; border-radius: 8px; transition: all 0.2s; }
+.nav-tab.active { background: var(--surface); color: var(--accent); box-shadow: 0 4px 10px -1px rgba(0,0,0,0.05); }
+
+.page-view { display: none; }
+.page-view.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* PRO CARD DISPLAY */
+.pro-card { background: var(--surface); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 16px; box-shadow: var(--shadow); border: 1px solid rgba(226, 232, 240, 0.7); }
+.pro-card-title { font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 14px; }
+
+/* AMOUNT DISPLAY INLINE */
+.amount-wrapper { position: relative; display: flex; align-items: center; justify-content: center; background: #f8fafc; border-radius: var(--radius-md); padding: 16px; border: 1.5px solid var(--border); margin-bottom: 16px; }
+.amount-symbol { font-size: 28px; font-weight: 800; color: var(--primary); margin-right: 4px; }
+.amount-field { width: 100%; max-width: 200px; border: none; background: transparent; font-size: 34px; font-weight: 800; color: var(--primary); text-align: left; outline: none; pointer-events: none; }
+.amount-field::placeholder { color: #cbd5e1; }
+
+/* SMART FORM INPUTS */
+.field-group { margin-bottom: 14px; }
+.field-group label { display: block; font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 5px; }
+.field-group input { width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-md); font-size: 15px; color: var(--primary); background: #f8fafc; outline: none; transition: all 0.2s; }
+.field-group input:focus { border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 3px var(--accent-light); }
+
+/* PRO BUTTONS */
+.action-btn { display: flex; align-items: center; justify-content: center; width: 100%; padding: 14px; border-radius: var(--radius-md); font-size: 15px; font-weight: 700; border: none; cursor: pointer; transition: all 0.2s; -webkit-tap-highlight-color: transparent; gap: 8px; }
+.btn-accent { background: var(--accent); color: white; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25); }
+.btn-accent:active { transform: scale(0.98); opacity: 0.95; }
+
+/* FINTECH NUMPAD DESIGN */
+.numpad-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+.num-key { background: var(--surface); border: 1px solid var(--border); padding: 14px; border-radius: var(--radius-md); font-size: 18px; font-weight: 700; color: var(--primary); cursor: pointer; text-align: center; transition: all 0.15s; user-select: none; -webkit-tap-highlight-color: transparent; box-shadow: 0 2px 4px rgba(0,0,0,0.01); }
+.num-key:active { background: #f1f5f9; transform: scale(0.95); }
+.num-key.action-key { background: #f1f5f9; color: var(--muted); font-size: 15px; }
+
+/* QR TARGET DISPLAY CARD */
+.qr-terminal-card { display: none; text-align: center; background: var(--surface); border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow); border: 1px solid var(--border); margin-top: 16px; }
+.qr-terminal-card.show { display: block; animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+.qr-render-area { background: #f8fafc; padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--border); display: inline-block; margin-bottom: 16px; width: 100%; max-width: 260px; }
+.qr-render-area img { display: block; margin: 0 auto 12px; background: white; padding: 12px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
+
+/* METRICS & SHARING GRID LAYOUT */
+.utility-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
+.grid-btn { background: #f8fafc; border: 1px solid var(--border); padding: 12px 10px; border-radius: var(--radius-md); font-size: 13px; font-weight: 700; color: var(--text); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; transition: all 0.2s; }
+.grid-btn:active { background: #f1f5f9; transform: scale(0.97); }
+.grid-btn.whatsapp-style { background: #e8fbf0; border-color: #bbf7d0; color: #15803d; }
+.grid-btn.whatsapp-style:active { background: #dcfce7; }
+.grid-btn svg { width: 20px; height: 20px; }
+
+/* PRO BRAND FOOTER */
+.app-footer { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 0.5px; text-align: center; padding: 20px 0 10px; text-transform: uppercase; }
+.app-footer span { color: var(--accent); }
+
+/* TOAST ALERT OVERLAY */
+.toast-bar { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px); background: #0f172a; color: #f8fafc; padding: 12px 24px; border-radius: 30px; font-size: 13px; font-weight: 600; opacity: 0; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); z-index: 2000; pointer-events: none; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.2); display: flex; align-items: center; gap: 8px; }
+.toast-bar.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media print {
+  body * { visibility: hidden; }
+  #printTarget, #printTarget * { visibility: visible; }
+  #printTarget { position: absolute; left: 0; top: 0; width: 58mm; text-align: center; color: black !important; }
+  .no-print { display: none !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="app-container">
+
+  <!-- PREMIUM BRAND HEADER -->
+  <div class="main-header">
+    <div class="brand-details">
+      <h1 id="topBarTitle">UPI Terminal</h1>
+      <p id="topBarSub">By Soni Infotech Baloda</p>
+    </div>
+    <button class="sett-btn" onclick="openSettingsPage()">⚙️ Setup</button>
+  </div>
+
+  <!-- NAVIGATION BAR -->
+  <div class="nav-tabs">
+    <div class="nav-tab active" id="tab-node" onclick="changeAppView('node')">⚡ Payment Desk</div>
+    <div class="nav-tab" id="tab-sett" onclick="changeAppView('sett')">⚙️ Terminal Config</div>
+  </div>
+
+  <!-- ===== MODULE 1: PREMIUM TERMINAL LAYOUT ===== -->
+  <div class="page-view active" id="view-node">
+    <div class="pro-card">
+      <div class="pro-card-title">Collect Request</div>
+      
+      <!-- AMOUNT BOX -->
+      <div class="amount-wrapper">
+        <span class="amount-symbol">₹</span>
+        <input type="text" id="nodeDisplayAmt" class="amount-field" placeholder="0" readonly>
+      </div>
+
+      <button class="action-btn btn-accent" onclick="processTerminalPay()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        Generate Pro QR
+      </button>
+
+      <!-- INTELLIGENT NUMPAD DISPLAY -->
+      <div class="numpad-grid">
+        <div class="num-key" onclick="pressPad('1')">1</div>
+        <div class="num-key" onclick="pressPad('2')">2</div>
+        <div class="num-key" onclick="pressPad('3')">3</div>
+        <div class="num-key" onclick="mockBuzzer(); pressPad('4')">4</div>
+        <div class="num-key" onclick="pressPad('5')">5</div>
+        <div class="num-key" onclick="pressPad('6')">6</div>
+        <div class="num-key" onclick="pressPad('7')">7</div>
+        <div class="num-key" onclick="pressPad('8')">8</div>
+        <div class="num-key" onclick="pressPad('9')">9</div>
+        <div class="num-key action-key" onclick="pressPad('C')">CLEAR</div>
+        <div class="num-key" onclick="pressPad('0')">0</div>
+        <div class="num-key action-key" onclick="pressPad('X')">⌫</div>
+      </div>
+    </div>
+
+    <!-- HIGH FIDELITY OUTPUT CONTAINER -->
+    <div class="qr-terminal-card" id="terminalOutput">
+      <div id="printTarget">
+        <div class="qr-render-area">
+          <div style="font-size: 15px; font-weight: 800; color: var(--primary); margin-bottom: 2px;" id="lblShop">Business Node</div>
+          <div style="font-size: 11px; color: var(--muted); margin-bottom: 4px;" id="lblPhone">Terminal Verification</div>
+          <div style="font-size: 10px; font-weight: 700; color: var(--accent); margin-bottom: 12px;">Verified by Soni Infotech</div>
+          
+          <img id="renderResultImg" src="" width="160" height="160" alt="Payment Token">
+          
+          <div style="font-size: 26px; font-weight: 800; color: var(--primary);">₹<span id="lblAmount">0</span></div>
+          <div style="font-size: 10px; color: var(--muted); margin-top: 3px; font-family: monospace;" id="lblUpi">node@terminal</div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE UTILITY SUITE -->
+      <div class="utility-grid no-print">
+        <div class="grid-btn whatsapp-style" onclick="triggerDistribution('link')">
+          <svg fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397 0 11.93 0c3.165.001 6.14 1.233 8.377 3.469 2.237 2.235 3.469 5.211 3.469 8.377-.003 6.582-5.339 11.93-11.871 11.93-2.003-.001-3.973-.51-5.742-1.481L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.747 1.451 5.436 0 9.86-4.426 9.863-9.864.001-2.634-1.023-5.11-2.884-6.974C16.512 1.899 14.038 1.8 11.417 1.8c-5.44 0-9.866 4.425-9.869 9.863-.001 1.649.462 3.228 1.341 4.631l-.989 3.611 3.746-.983zm11.523-7.794c-.287-.144-1.693-.836-1.954-.932-.262-.095-.453-.144-.643.144-.19.287-.737.932-.904 1.121-.166.19-.333.214-.62.071-2.846-1.423-4.226-2.583-5.267-4.372-.275-.473-.028-.727.213-.967.217-.215.48-.56.72-.84.24-.28.32-.477.48-.795.16-.319.08-.597-.04-.836-.12-.24-.95-2.288-1.3-3.13-.341-.82-.688-.709-.95-.722-.24-.013-.514-.015-.79-.015-.276 0-.724.103-1.103.513-.38.41-1.449 1.417-1.449 3.456 0 2.038 1.484 4.015 1.69 4.3.207.285 2.922 4.463 7.079 6.255 2.443 1.054 3.328.948 4.517.772 1.2-.178 2.692-1.101 3.072-2.112.38-1.011.38-1.879.266-2.057-.114-.178-.38-.285-.667-.43z"/></svg>
+          Share Pay Link
+        </div>
+        <div class="grid-btn whatsapp-style" onclick="triggerDistribution('qr')">
+          <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zM11.417 19.154l-3.746.983.989-3.611c-.879-1.403-1.342-2.982-1.341-4.631.003-5.438 4.429-9.863 9.869-9.863 2.621 0 5.095.1 6.955 1.961 1.861 1.864 2.885 4.34 2.884 6.974-.003 5.438-4.427 9.864-9.863 9.864-1.559-.002-3.147-.501-4.747-1.451zm6.59-4.846c-.287-.144-1.693-.836-1.954-.932-.262-.095-.453-.144-.643.144-.19.287-.737.932-.904 1.121-.166.19-.333.214-.62.071-2.846-1.423-4.226-2.583-5.267-4.372-.275-.473-.028-.727.213-.967.217-.215.48-.56.72-.84.24-.28.32-.477.48-.795.16-.319.08-.597-.04-.836-.12-.24-.95-2.288-1.3-3.13-.341-.82-.688-.709-.95-.722-.24-.013-.514-.015-.79-.015-.276 0-.724.103-1.103.513-.38.41-1.449 1.417-1.449 3.456 0 2.038 1.484 4.015 1.69 4.3.207.285 2.922 4.463 7.079 6.255 2.443 1.054 3.328.948 4.517.772 1.2-.178 2.692-1.101 3.072-2.112.38-1.011.38-1.879.266-2.057-.114-.178-.38-.285-.667-.43z"/></svg>
+          Share QR Image
+        </div>
+        <div class="grid-btn" onclick="saveImageToDevice()">
+          <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+          Save to Storage
+        </div>
+        <div class="grid-btn" onclick="executeHardwarePrint()">
+          <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0 1 10.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0 .229 2.523a1.125 1.125 0 0 1-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0 0 21 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 0 0-14.326 0C3.768 7.44 3 8.375 3 9.456V15.75a2.25 2.25 0 0 0 2.25 2.25h1.091M12 10.125h.008v.008H12v-.008Z"/></svg>
+          Thermal Print
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODULE 2: PREMIUM CONFIGURATION LAYOUT ===== -->
+  <div class="page-view" id="view-sett">
+    <div class="pro-card">
+      <div class="pro-card-title">Hardware Identity</div>
+      
+      <div class="field-group">
+        <label>Merchant / Shop Name</label>
+        <input type="text" id="inShopName" placeholder="e.g. Soni Infotech">
+      </div>
+      
+      <div class="field-group">
+        <label>Merchant UPI Address</label>
+        <input type="text" id="inUpiAddress" placeholder="e.g. merchant@upi">
+      </div>
+      
+      <div class="field-group">
+        <label>Support Phone Line</label>
+        <input type="text" id="inContactNum" placeholder="e.g. 9876543210" inputmode="numeric">
+      </div>
+      
+      <button class="action-btn btn-accent" style="margin-top: 20px;" onclick="commitSettingsUpdate()">
+        💾 Deploy Parameters
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<!-- PRO FOOTER BRANDING -->
+<div class="app-footer no-print">
+  Engineered By <span>Soni Infotech, Baloda</span>
+</div>
+
+<!-- MASTER TOAST ALERT -->
+<div class="toast-bar" id="appToast"></div>
+
+<script>
+let activeSession = {};
+
+window.onload = function() {
+  try { activeSession = JSON.parse(localStorage.getItem('terminal_profile') || '{}'); } catch(e) { activeSession = {}; }
+  
+  if (activeSession.name && activeSession.upi) {
+    refreshIdentityLayers();
+    changeAppView('node');
+  } else {
+    pushNotification('⚙️ Setup terminal specifications first.');
+    changeAppView('sett');
+  }
+};
+
+function changeAppView(target) {
+  document.getElementById('view-node').classList.toggle('active', target==='node');
+  document.getElementById('tab-node').classList.toggle('active', target==='node');
+  document.getElementById('view-sett').classList.toggle('active', target==='sett');
+  document.getElementById('tab-sett').classList.toggle('active', target==='sett');
+  
+  if(target === 'sett') {
+    document.getElementById('inShopName').value = activeSession.name || '';
+    document.getElementById('inUpiAddress').value = activeSession.upi || '';
+    document.getElementById('inContactNum').value = activeSession.phone || '';
+  }
+}
+
+function openSettingsPage() {
+  changeAppView('sett');
+}
+
+function commitSettingsUpdate() {
+  const name = document.getElementById('inShopName').value.trim();
+  const upi = document.getElementById('inUpiAddress').value.trim();
+  const phone = document.getElementById('inContactNum').value.trim();
+
+  if(!name || !upi) { pushNotification('⚠️ Profile strings are mandatory.'); return; }
+  
+  activeSession = { name, upi, phone };
+  localStorage.setItem('terminal_profile', JSON.stringify(activeSession));
+  refreshIdentityLayers();
+  pushNotification('✅ Core deployed securely.');
+  changeAppView('node');
+}
+
+function refreshIdentityLayers() {
+  document.getElementById('topBarTitle').textContent = activeSession.name;
+}
+
+/* SMART PRO NUMPAD CONTROLLER */
+function pressPad(key) {
+  const display = document.getElementById('nodeDisplayAmt');
+  let current = display.value;
+
+  if (key === 'C') {
+    display.value = '';
+    hideActiveQR();
+    return;
+  }
+  if (key === 'X') {
+    display.value = current.slice(0, -1);
+    if(display.value === '') hideActiveQR();
+    return;
+  }
+  
+  if (current.length >= 7) return; 
+  if (current === '' && key === '0') return;
+
+  display.value = current + key;
+}
+
+function hideActiveQR() {
+  document.getElementById('terminalOutput').classList.remove('show');
+}
+
+function compilePayloadIntent(amt) {
+  return `upi://pay?pa=${encodeURIComponent(activeSession.upi)}&pn=${encodeURIComponent(activeSession.name)}&am=${amt}&cu=INR`;
+}
+
+function processTerminalPay() {
+  const displayVal = document.getElementById('nodeDisplayAmt').value;
+  const parsedAmt = parseFloat(displayVal);
+  
+  if(!activeSession.upi) { pushNotification('⚠️ Access restricted. Configure settings.'); changeAppView('sett'); return; }
+  if(isNaN(parsedAmt) || parsedAmt <= 0) { pushNotification('⚠️ Enter numerical token.'); return; }
+
+  const finalIntent = compilePayloadIntent(parsedAmt);
+  const targetImg = document.getElementById('renderResultImg');
+  
+  targetImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=4&data=${encodeURIComponent(finalIntent)}`;
+
+  document.getElementById('lblShop').textContent = activeSession.name;
+  document.getElementById('lblPhone').textContent = activeSession.phone ? '📞 ' + activeSession.phone : 'Terminal Node';
+  document.getElementById('lblAmount').textContent = parsedAmt;
+  document.getElementById('lblUpi').textContent = activeSession.upi;
+
+  document.getElementById('terminalOutput').classList.add('show');
+  pushNotification('🎯 QR Matrix Compiled.');
+}
+
+function saveImageToDevice() {
+  const amt = document.getElementById('nodeDisplayAmt').value;
+  const currentSrc = document.getElementById('renderResultImg').src;
+  
+  const anchor = document.createElement('a');
+  anchor.href = currentSrc;
+  anchor.download = `Soni_Pay_${amt}.png`;
+  document.body.appendChild(anchor);
+  anchor.click();
+  document.body.removeChild(anchor);
+  pushNotification('📥 File localized to storage.');
+}
+
+function triggerDistribution(mode) {
+  const amt = document.getElementById('nodeDisplayAmt').value;
+  const rawIntent = compilePayloadIntent(amt);
+  let packetStr = "";
+
+  if(mode === 'link') {
+    packetStr = `*${activeSession.name}*\n💸 Requesting Payment: *₹${amt}*\n\nClick link to pay via any UPI App:\n👉 ${rawIntent}\n\n_Powered by Soni Infotech, Baloda_`;
+  } else {
+    const fallbackImageLink = `https://api.qrserver.com/v1/create-qr-code/?size=350x350&data=${encodeURIComponent(rawIntent)}`;
+    packetStr = `*${activeSession.name}*\n💸 Secure Collect Request: *₹${amt}*\n\nScan dynamically via link:\n📸 ${fallbackImageLink}\n\n_System by Soni Infotech_`;
+  }
+
+  const broadcastChannel = `https://api.whatsapp.com/send?text=${encodeURIComponent(packetStr)}`;
+  window.open(broadcastChannel, '_blank');
+}
+
+async function executeHardwarePrint() {
+  if(!navigator.bluetooth) {
+    pushNotification('📲 Standard Print Mode Initialized.');
+    window.print();
+    return;
+  }
+  
+  const amt = document.getElementById('nodeDisplayAmt').value;
+  const escapeSequenceUrl = compilePayloadIntent(amt);
+
+  const printBlock =
+    '\x1B\x40' + 
+    '\x1B\x61\x01' + 
+    '\x1B\x21\x30' + activeSession.name + '\n' + 
+    '\x1B\x21\x00' + 
+    (activeSession.phone ? 'Support: '+activeSession.phone+'\n' : '') +
+    '--------------------------------\n' +
+    '\x1B\x21\x10' + 'COLLECT TOTAL: Rs.' + amt + '\n' + '\x1B\x21\x00' +
+    '--------------------------------\n' +
+    `[QR] ${escapeSequenceUrl}\n` + 
+    'Address ID: ' + activeSession.upi + '\n' +
+    '--------------------------------\n' +
+    'By Soni Infotech Baloda\n\n\n\n' +
+    '\x1D\x56\x41\x03';
+
+  try {
+    pushNotification('🔍 Syncing with hardware device...');
+    const hardwareTarget = await navigator.bluetooth.requestDevice({
+      acceptAllDevices: true,
+      optionalServices: ['000018f0-0000-1000-8000-00805f9b34fb', '0000ff00-0000-1000-8000-00805f9b34fb']
+    });
+    const sessionBridge = await hardwareTarget.gatt.connect();
+    const bitStream = new TextEncoder().encode(printBlock);
+    
+    const pipelineSvc = await sessionBridge.getPrimaryService('000018f0-0000-1000-8000-00805f9b34fb');
+    const writeChannel = await pipelineSvc.getCharacteristic('00002af1-0000-1000-8000-00805f9b34fb');
+    
+    for(let index=0; index<bitStream.length; index+=20) {
+      await writeChannel.writeValue(bitStream.slice(index, index+20));
+    }
+    await sessionBridge.disconnect();
+    pushNotification('✅ Print Successful.');
+  } catch(err) {
+    window.print();
+  }
+}
+
+function pushNotification(info) {
+  const toastNode = document.getElementById('appToast');
+  toastNode.textContent = info; 
+  toastNode.classList.add('show');
+  setTimeout(() => toastNode.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>
